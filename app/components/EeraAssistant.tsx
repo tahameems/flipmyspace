@@ -126,6 +126,7 @@ interface EeraAssistantProps {
   onScrollToStudio?: () => void;
   isRegenerating?: boolean;
   isLoggedIn?: boolean;
+  creditsRemaining?: number;
   onOpenAuth?: () => void;
 }
 
@@ -139,8 +140,10 @@ export default function EeraAssistant({
   onScrollToStudio,
   isRegenerating = false,
   isLoggedIn = false,
+  creditsRemaining = 5,
   onOpenAuth,
 }: EeraAssistantProps) {
+  const isLimitReached = isLoggedIn && creditsRemaining <= 0;
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isMinimized, setIsMinimized] = useState<boolean>(false);
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(false);
@@ -433,7 +436,7 @@ export default function EeraAssistant({
 
   const handleSendMessage = async (textToSend?: string) => {
     const rawText = (textToSend || inputText).trim();
-    if (!rawText || isLoading || !hasGeneratedImage) return;
+    if (!rawText || isLoading || !hasGeneratedImage || isLimitReached) return;
 
     const userMessage: Message = {
       id: `user-${Date.now()}`,
@@ -533,7 +536,7 @@ export default function EeraAssistant({
   };
 
   const handleApplyChanges = (messageId: string, handoff: any) => {
-    if (!handoff) return;
+    if (!handoff || isLimitReached) return;
     setAppliedHandoffId(messageId);
     waitingForRefinementRef.current = true;
     onApplyRefinement({
@@ -562,9 +565,8 @@ export default function EeraAssistant({
           >
             <div className="relative w-full h-full flex items-center justify-center">
               <EeraLogo className="w-full h-full" />
-              <span className={`absolute top-0 right-0 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border-2 border-white ${
-                hasGeneratedImage ? "bg-emerald-500 animate-pulse" : "bg-amber-400"
-              }`} />
+              <span className={`absolute top-0 right-0 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border-2 border-white ${hasGeneratedImage ? "bg-emerald-500 animate-pulse" : "bg-amber-400"
+                }`} />
             </div>
           </button>
         </div>
@@ -577,20 +579,19 @@ export default function EeraAssistant({
           style={
             !isMobile && position
               ? {
-                  left: `${position.x}px`,
-                  top: `${position.y}px`,
-                }
+                left: `${position.x}px`,
+                top: `${position.y}px`,
+              }
               : undefined
           }
-          className={`fixed z-50 bg-[#ffffff] border-2 border-[#e8e2d5] shadow-2xl flex flex-col overflow-hidden transition-all duration-200 select-none ${
-            isMobile
+          className={`fixed z-50 bg-[#ffffff] border-2 border-[#e8e2d5] shadow-2xl flex flex-col overflow-hidden transition-all duration-200 select-none ${isMobile
               ? isMinimized
                 ? "inset-x-3 bottom-3 h-[64px] rounded-2xl"
                 : "inset-x-3 bottom-3 h-[520px] max-h-[85dvh] rounded-3xl"
               : isMinimized
-              ? "w-[400px] h-[74px] rounded-3xl"
-              : "w-[400px] h-[580px] max-h-[88vh] rounded-3xl"
-          } ${!position && !isMobile ? "bottom-6 right-6" : ""}`}
+                ? "w-[400px] h-[74px] rounded-3xl"
+                : "w-[400px] h-[580px] max-h-[88vh] rounded-3xl"
+            } ${!position && !isMobile ? "bottom-6 right-6" : ""}`}
         >
           {/* Draggable Header */}
           <div
@@ -598,9 +599,8 @@ export default function EeraAssistant({
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            className={`bg-[#fcfaf7] border-b border-[#e8e2d5] px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between select-none ${
-              !isMobile ? "cursor-move active:cursor-grabbing" : ""
-            }`}
+            className={`bg-[#fcfaf7] border-b border-[#e8e2d5] px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between select-none ${!isMobile ? "cursor-move active:cursor-grabbing" : ""
+              }`}
             title={!isMobile ? "Click and drag to move Eera anywhere on your screen" : undefined}
           >
             <div className="flex items-center gap-2.5 sm:gap-3">
@@ -608,9 +608,8 @@ export default function EeraAssistant({
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#faf7f2] border border-[#e8e2d5] flex items-center justify-center p-0.5 shadow-sm overflow-hidden">
                   <EeraLogo className="w-full h-full" />
                 </div>
-                <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border-2 border-white ${
-                  hasGeneratedImage ? "bg-emerald-500" : "bg-amber-400"
-                }`} />
+                <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border-2 border-white ${hasGeneratedImage ? "bg-emerald-500" : "bg-amber-400"
+                  }`} />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -640,9 +639,8 @@ export default function EeraAssistant({
               <button
                 onClick={toggleVoice}
                 title={voiceEnabled ? "Mute Eera's voice" : "Enable Eera's voice (Fish Audio)"}
-                className={`p-1.5 rounded-lg hover:bg-[#eadecc] transition ${
-                  voiceEnabled ? "text-[#c25e37] bg-[#f4efe6]" : "text-[#78716c]"
-                }`}
+                className={`p-1.5 rounded-lg hover:bg-[#eadecc] transition ${voiceEnabled ? "text-[#c25e37] bg-[#f4efe6]" : "text-[#78716c]"
+                  }`}
               >
                 {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               </button>
@@ -684,11 +682,10 @@ export default function EeraAssistant({
                           </div>
                         )}
                         <div
-                          className={`rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-sm ${
-                            isUser
+                          className={`rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-sm ${isUser
                               ? "bg-[#1c1917] text-white rounded-tr-none"
                               : "bg-white text-[#1c1917] border border-[#e8e2d5] rounded-tl-none"
-                          }`}
+                            }`}
                         >
                           <p className="whitespace-pre-wrap">
                             {msg.content
@@ -757,14 +754,20 @@ export default function EeraAssistant({
 
                               <button
                                 onClick={() => handleApplyChanges(msg.id, msg.handoff)}
-                                disabled={isRegenerating}
-                                className={`w-full mt-2 py-2 px-3 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition ${
-                                  appliedHandoffId === msg.id
-                                    ? "bg-emerald-600 text-white"
-                                    : "bg-[#c25e37] hover:bg-[#a84e2b] text-white shadow-sm"
-                                }`}
+                                disabled={isRegenerating || isLimitReached}
+                                className={`w-full mt-2 py-2 px-3 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition ${isLimitReached
+                                    ? "bg-[#e8e2d5] text-[#8c8273] cursor-not-allowed"
+                                    : appliedHandoffId === msg.id
+                                      ? "bg-emerald-600 text-white"
+                                      : "bg-[#c25e37] hover:bg-[#a84e2b] text-white shadow-sm"
+                                  }`}
                               >
-                                {appliedHandoffId === msg.id ? (
+                                {isLimitReached ? (
+                                  <>
+                                    <Lock className="w-3.5 h-3.5" />
+                                    <span>Limit Reached (5/5 Used)</span>
+                                  </>
+                                ) : appliedHandoffId === msg.id ? (
                                   <>
                                     <Check className="w-3.5 h-3.5" />
                                     <span>Refinement Applied to Studio</span>
@@ -836,6 +839,16 @@ export default function EeraAssistant({
                       <span>Sign In / Sign Up</span>
                     </button>
                   </div>
+                ) : isLimitReached ? (
+                  <div className="p-3 rounded-xl bg-[#faf7f2] border border-[#e8e2d5] text-center space-y-2">
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#8c3817]">
+                      <Lock className="w-3.5 h-3.5 text-[#c25e37]" />
+                      <span>Account Limit Reached (5 / 5 Slides Used)</span>
+                    </div>
+                    <p className="text-[11px] text-[#57534e] leading-relaxed">
+                      You have used all 5 slides/designs included with this account.
+                    </p>
+                  </div>
                 ) : !hasGeneratedImage ? (
                   <div className="p-3 rounded-xl bg-[#faf7f2] border border-[#e8e2d5] text-center space-y-2">
                     <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#8c3817]">
@@ -893,11 +906,10 @@ export default function EeraAssistant({
                       <button
                         type="submit"
                         disabled={!inputText.trim() || isLoading}
-                        className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-                          !inputText.trim() || isLoading
+                        className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${!inputText.trim() || isLoading
                             ? "bg-[#e8e2d5] text-[#a8a29e] cursor-not-allowed"
                             : "bg-[#c25e37] hover:bg-[#a84e2b] text-white shadow-sm"
-                        }`}
+                          }`}
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>Send Changes</span>

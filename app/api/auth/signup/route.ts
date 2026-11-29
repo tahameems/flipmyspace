@@ -48,7 +48,7 @@ export async function POST(request: Request) {
             avatar_url: null,
             credits_remaining: 5,
           },
-          { onConflict: "id" }
+          { onConflict: "id", ignoreDuplicates: true }
         );
       } catch {
         // Fallback handled by client/DB

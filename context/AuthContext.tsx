@@ -28,6 +28,7 @@ interface AuthContextType {
   signInWithOAuth: (provider: "google") => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  syncCredits: (credits: number) => void;
   deductCredit: () => Promise<boolean>;
 }
 
@@ -283,23 +284,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const syncCredits = useCallback((credits: number) => {
+    const clamped = Math.max(0, Math.min(5, credits));
+    setProfile((prev) => (prev ? { ...prev, credits_remaining: clamped } : null));
+  }, []);
+
   const deductCredit = async (): Promise<boolean> => {
-    // Uncapped generation
-    if (!profile) return true;
+    if (!profile || profile.credits_remaining <= 0) return false;
 
     const newCredits = Math.max(0, profile.credits_remaining - 1);
     setProfile((prev) => (prev ? { ...prev, credits_remaining: newCredits } : null));
-
-    if (user) {
-      try {
-        const client = createClient();
-        await client
-          .from("profiles")
-          .update({ credits_remaining: newCredits, updated_at: new Date().toISOString() })
-          .eq("id", user.id);
-      } catch {}
-    }
-
     return true;
   };
 
@@ -321,6 +315,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signInWithOAuth,
         signOut,
         refreshProfile,
+        syncCredits,
         deductCredit,
       }}
     >

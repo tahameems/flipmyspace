@@ -27,7 +27,7 @@ export async function GET(request: Request) {
             avatar_url: user.user_metadata?.avatar_url || null,
             credits_remaining: 5,
           },
-          { onConflict: "id" }
+          { onConflict: "id", ignoreDuplicates: true }
         );
       } catch {
         // Ignored if handled by DB trigger or table not migrated yet

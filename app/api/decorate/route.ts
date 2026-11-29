@@ -1,10 +1,56 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { createClient } from "@/lib/supabase/server";
 
 export const maxDuration = 60; // Allow sufficient time for multimodal AI staging
+const MAX_DESIGNS_PER_ACCOUNT = 5;
 
 export async function POST(req: NextRequest) {
+  let creditReserved = false;
+  let refundSupabase: Awaited<ReturnType<typeof createClient>> | null = null;
+  let refundUserId: string | null = null;
+
+  const refundReservedCredit = async () => {
+    if (!creditReserved || !refundSupabase || !refundUserId) return;
+    creditReserved = false;
+    try {
+      const { data: latestRow } = await refundSupabase
+        .from("profiles")
+        .select("credits_remaining")
+        .eq("id", refundUserId)
+        .maybeSingle();
+
+      if (latestRow && typeof latestRow.credits_remaining === "number") {
+        await refundSupabase
+          .from("profiles")
+          .update({
+            credits_remaining: Math.min(
+              MAX_DESIGNS_PER_ACCOUNT,
+              latestRow.credits_remaining + 1
+            ),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", refundUserId);
+      }
+    } catch (refundErr) {
+      console.warn("Failed to refund reserved credit:", refundErr);
+    }
+  };
+
   try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "Please sign in to stage your room.", requiresAuth: true },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const {
       imageBase64,
@@ -37,6 +83,121 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    // Verify account slide/design limit and atomically reserve 1 credit
+    const { data: initialProfile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, credits_remaining")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      return NextResponse.json(
+        { error: "Unable to verify your account limit. Please try again." },
+        { status: 500 }
+      );
+    }
+
+    let profile = initialProfile;
+    if (!profile) {
+      const { error: upsertError } = await supabase.from("profiles").upsert(
+        {
+          id: user.id,
+          email: user.email || null,
+          full_name:
+            user.user_metadata?.full_name || user.user_metadata?.name || null,
+          avatar_url: user.user_metadata?.avatar_url || null,
+          credits_remaining: MAX_DESIGNS_PER_ACCOUNT,
+        },
+        { onConflict: "id", ignoreDuplicates: true }
+      );
+
+      if (upsertError) {
+        return NextResponse.json(
+          { error: "Unable to verify your account limit. Please try again." },
+          { status: 500 }
+        );
+      }
+
+      const { data: createdProfile, error: refetchError } = await supabase
+        .from("profiles")
+        .select("id, credits_remaining")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (refetchError || !createdProfile) {
+        return NextResponse.json(
+          { error: "Unable to verify your account limit. Please try again." },
+          { status: 500 }
+        );
+      }
+      profile = createdProfile;
+    }
+
+    const currentCredits =
+      typeof profile.credits_remaining === "number"
+        ? profile.credits_remaining
+        : 0;
+
+    if (currentCredits <= 0) {
+      return NextResponse.json(
+        {
+          error: "You have reached the maximum limit of 5 slides per account.",
+          isLimitReached: true,
+          creditsRemaining: 0,
+        },
+        { status: 403 }
+      );
+    }
+
+    const { data: reservedRow, error: reserveError } = await supabase
+      .from("profiles")
+      .update({
+        credits_remaining: currentCredits - 1,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", user.id)
+      .eq("credits_remaining", currentCredits)
+      .gt("credits_remaining", 0)
+      .select("credits_remaining")
+      .maybeSingle();
+
+    if (reserveError || !reservedRow) {
+      const { data: latestProfile } = await supabase
+        .from("profiles")
+        .select("credits_remaining")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const latestCredits =
+        typeof latestProfile?.credits_remaining === "number"
+          ? latestProfile.credits_remaining
+          : 0;
+
+      if (latestCredits <= 0) {
+        return NextResponse.json(
+          {
+            error: "You have reached the maximum limit of 5 slides per account.",
+            isLimitReached: true,
+            creditsRemaining: 0,
+          },
+          { status: 403 }
+        );
+      }
+
+      return NextResponse.json(
+        {
+          error:
+            "Another generation is already in progress. Please wait a moment and try again.",
+          creditsRemaining: latestCredits,
+        },
+        { status: 409 }
+      );
+    }
+
+    creditReserved = true;
+    refundSupabase = supabase;
+    refundUserId = user.id;
 
     // Extract raw base64 and mime type from data URI
     let cleanBase64 = imageBase64;
@@ -156,15 +317,20 @@ STRICT ARCHITECTURAL CONSTRAINTS:
       }
     }
 
-    // If Google API successfully returned the staged image, return it
+    // If Google API successfully returned the staged image, commit credit and return it
     if (stagedImageBase64) {
+      creditReserved = false;
       return NextResponse.json({
         success: true,
         imageUrl: stagedImageBase64,
         analysis: roomAnalysis,
         engine: "Google GenAI Direct Image-to-Image",
+        creditsRemaining: reservedRow.credits_remaining,
       });
     }
+
+    // Refund credit when generation fails due to Google API quota/unavailability
+    await refundReservedCredit();
 
     // If Google API was blocked by quota (limit: 0 on free tier)
     // We provide full transparent explanation so the user knows exactly what Google API requires
@@ -180,6 +346,7 @@ STRICT ARCHITECTURAL CONSTRAINTS:
       { status: 429 }
     );
   } catch (error: any) {
+    await refundReservedCredit();
     console.error("Interior decor generation error:", error);
     return NextResponse.json(
       {

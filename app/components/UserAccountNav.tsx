@@ -58,9 +58,23 @@ export default function UserAccountNav({ onScrollToStudio }: { onScrollToStudio?
   return (
     <div className="relative flex items-center gap-3" ref={dropdownRef}>
       {/* Credits Badge */}
-      <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f4efe6] border border-[#e8e2d5] text-xs font-bold text-[#8c3817]">
-        <Sparkles className="w-3.5 h-3.5 text-[#c25e37]" />
-        <span>{creditsRemaining} Free {creditsRemaining === 1 ? "Design" : "Designs"} Left</span>
+      <div
+        className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold ${
+          creditsRemaining <= 0
+            ? "bg-red-50 border-red-200 text-red-700"
+            : "bg-[#f4efe6] border-[#e8e2d5] text-[#8c3817]"
+        }`}
+      >
+        <Sparkles
+          className={`w-3.5 h-3.5 ${
+            creditsRemaining <= 0 ? "text-red-600" : "text-[#c25e37]"
+          }`}
+        />
+        <span>
+          {creditsRemaining <= 0
+            ? "Limit Reached (0/5)"
+            : `${creditsRemaining} Free ${creditsRemaining === 1 ? "Design" : "Designs"} Left`}
+        </span>
       </div>
 
       {/* User Avatar & Dropdown Button */}
@@ -99,7 +113,9 @@ export default function UserAccountNav({ onScrollToStudio }: { onScrollToStudio?
               />
             </div>
             <div className="text-[10px] text-[#78716c]">
-              Each staging or refinement uses 1 credit.
+              {creditsRemaining <= 0
+                ? "You have reached the 5-slide limit for this account."
+                : "Each staging or refinement uses 1 credit."}
             </div>
           </div>
 

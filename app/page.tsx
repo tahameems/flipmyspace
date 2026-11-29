@@ -209,7 +209,9 @@ const DEMO_SAMPLES = [
 ];
 
 export default function Home() {
-  const { user, profile, openAuthModal, deductCredit } = useAuth();
+  const { user, profile, openAuthModal, syncCredits, refreshProfile } = useAuth();
+  const creditsRemaining = profile?.credits_remaining ?? 5;
+  const isLimitReached = Boolean(user && profile && profile.credits_remaining <= 0);
   const [selectedStyle, setSelectedStyle] = useState<string>("Scandinavian");
   const [selectedRoomType, setSelectedRoomType] = useState<string>("Living Room");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -479,6 +481,11 @@ export default function Home() {
       return;
     }
 
+    if (isLimitReached) {
+      setErrorMessage("You have reached the maximum limit of 5 slides per account.");
+      return;
+    }
+
     if (!imagePreview) {
       setErrorMessage("Please select or upload a room photo first.");
       return;
@@ -518,6 +525,19 @@ export default function Home() {
       }
 
       if (!response.ok) {
+        if (response.status === 401 && data?.requiresAuth) {
+          openAuthModal("signin");
+          return;
+        }
+
+        if (response.status === 403 || data?.isLimitReached) {
+          syncCredits(0);
+          setErrorMessage(
+            data?.error || "You have reached the maximum limit of 5 slides per account."
+          );
+          return;
+        }
+
         if (data?.isApiKeyMissing && !hasServerKey) {
           setIsApiKeyMissing(true);
           setErrorMessage("API Key required: Please verify that GEMINI_API_KEY is configured in your Vercel Environment Variables.");
@@ -540,7 +560,11 @@ export default function Home() {
       }
 
       setGeneratedImage(data.imageUrl);
-      deductCredit();
+      if (typeof data.creditsRemaining === "number") {
+        syncCredits(data.creditsRemaining);
+      } else {
+        await refreshProfile();
+      }
       if (data.analysis) {
         setRoomAnalysis(data.analysis);
       }
@@ -565,6 +589,11 @@ export default function Home() {
   }) => {
     if (!user) {
       openAuthModal("signup");
+      return;
+    }
+
+    if (isLimitReached) {
+      setErrorMessage("You have reached the maximum limit of 5 slides per account.");
       return;
     }
 
@@ -607,6 +636,19 @@ export default function Home() {
       }
 
       if (!response.ok) {
+        if (response.status === 401 && data?.requiresAuth) {
+          openAuthModal("signin");
+          return;
+        }
+
+        if (response.status === 403 || data?.isLimitReached) {
+          syncCredits(0);
+          setErrorMessage(
+            data?.error || "You have reached the maximum limit of 5 slides per account."
+          );
+          return;
+        }
+
         if (data?.isQuotaError) {
           setIsQuotaExceeded(true);
           setQuotaDetails({
@@ -623,7 +665,11 @@ export default function Home() {
       }
 
       setGeneratedImage(data.imageUrl);
-      deductCredit();
+      if (typeof data.creditsRemaining === "number") {
+        syncCredits(data.creditsRemaining);
+      } else {
+        await refreshProfile();
+      }
       if (data.analysis) {
         setRoomAnalysis(data.analysis);
       }
@@ -1002,6 +1048,25 @@ export default function Home() {
           </div>
         )}
 
+        {/* Account 5-Slide Limit Banner */}
+        {isLimitReached && (
+          <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-amber-50/80 border-2 border-[#c25e37]/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#f4efe6] border border-[#e8e2d5] flex items-center justify-center flex-shrink-0">
+                <AlertCircle className="w-5 h-5 text-[#c25e37]" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm sm:text-base font-extrabold text-[#1c1917]">
+                  Account Limit Reached (5 / 5 Slides Used)
+                </h3>
+                <p className="text-xs text-[#57534e] max-w-2xl leading-relaxed">
+                  Each account is limited to a maximum of 5 room designs/slides. You can still inspect and download your current design above.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Global Error Notice */}
         {errorMessage && (
           <div className="mb-8 p-4 rounded-xl bg-[#ffffff] border-l-4 border-[#c25e37] border-y border-r border-[#e8e2d5] text-[#1c1917] flex items-start gap-3 shadow-sm">
@@ -1296,27 +1361,43 @@ export default function Home() {
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
                 </button>
               ) : (
-                <button
-                  onClick={handleDecorate}
-                  disabled={!imagePreview || isLoading}
-                  className={`w-full py-3.5 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-2 transition ${
-                    !imagePreview || isLoading
-                      ? "bg-[#e8e2d5] text-[#8c8273] cursor-not-allowed"
-                      : "bg-[#c25e37] hover:bg-[#a84e2b] text-[#ffffff] font-bold cursor-pointer shadow-sm"
-                  }`}
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Processing Room Staging...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Stage {selectedRoomType} in {selectedStyle}</span>
-                      <ArrowRight className="w-4 h-4 ml-1" />
-                    </>
-                  )}
-                </button>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-medium text-[#78716c]">
+                    <span>
+                      {creditsRemaining} of 5 slides remaining on this account
+                    </span>
+                    {isLimitReached && (
+                      <span className="font-bold text-[#c25e37]">
+                        5 / 5 Limit Reached
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    onClick={handleDecorate}
+                    disabled={!imagePreview || isLoading || isLimitReached}
+                    className={`w-full py-3.5 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-2 transition ${
+                      !imagePreview || isLoading || isLimitReached
+                        ? "bg-[#e8e2d5] text-[#8c8273] cursor-not-allowed"
+                        : "bg-[#c25e37] hover:bg-[#a84e2b] text-[#ffffff] font-bold cursor-pointer shadow-sm"
+                    }`}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Processing Room Staging...</span>
+                      </>
+                    ) : isLimitReached ? (
+                      <>
+                        <span>5 / 5 Slide Limit Reached</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Stage {selectedRoomType} in {selectedStyle}</span>
+                        <ArrowRight className="w-4 h-4 ml-1" />
+                      </>
+                    )}
+                  </button>
+                </div>
               )}
 
               {/* Progress Bar */}
@@ -1610,6 +1691,7 @@ export default function Home() {
         onScrollToStudio={scrollToStudio}
         isRegenerating={isLoading}
         isLoggedIn={Boolean(user)}
+        creditsRemaining={creditsRemaining}
         onOpenAuth={() => openAuthModal("signup")}
       />
     </div>

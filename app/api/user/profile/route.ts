@@ -11,17 +11,24 @@ export async function GET() {
     }
 
     // Try fetching profile from public.profiles
-    const { data: profile } = await supabase
+    const { data: profile, error: selectError } = await supabase
       .from("profiles")
       .select("id, email, full_name, avatar_url, credits_remaining")
       .eq("id", user.id)
       .maybeSingle();
 
+    if (selectError) {
+      return NextResponse.json(
+        { error: selectError.message || "Failed to fetch profile" },
+        { status: 500 }
+      );
+    }
+
     if (profile) {
       return NextResponse.json({ profile });
     }
 
-    // Auto-create initial profile if not found
+    // Auto-create initial profile if not found without overwriting existing records
     const newProfile = {
       id: user.id,
       email: user.email || null,
@@ -31,7 +38,19 @@ export async function GET() {
     };
 
     try {
-      await supabase.from("profiles").upsert(newProfile, { onConflict: "id" });
+      await supabase
+        .from("profiles")
+        .upsert(newProfile, { onConflict: "id", ignoreDuplicates: true });
+
+      const { data: createdProfile } = await supabase
+        .from("profiles")
+        .select("id, email, full_name, avatar_url, credits_remaining")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (createdProfile) {
+        return NextResponse.json({ profile: createdProfile });
+      }
     } catch {
       // Fallback
     }
