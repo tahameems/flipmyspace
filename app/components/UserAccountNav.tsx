@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, User as UserIcon, LogOut, ChevronDown, Check, Home } from "lucide-react";
+import { User as UserIcon, LogOut, ChevronDown, Check, Home } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 export default function UserAccountNav({ onScrollToStudio }: { onScrollToStudio?: () => void }) {
@@ -37,7 +37,6 @@ export default function UserAccountNav({ onScrollToStudio }: { onScrollToStudio?
           onClick={() => openAuthModal("signup")}
           className="px-3 sm:px-4 py-2 text-xs font-bold text-[#ffffff] bg-[#c25e37] hover:bg-[#a84e2b] rounded-xl shadow-xs transition flex items-center gap-1.5 active:scale-95 whitespace-nowrap"
         >
-          <Sparkles className="w-3.5 h-3.5 text-amber-200" />
           <span className="hidden sm:inline">Get 5 designs free</span>
           <span className="sm:hidden">5 Free Designs</span>
         </button>
@@ -65,11 +64,6 @@ export default function UserAccountNav({ onScrollToStudio }: { onScrollToStudio?
             : "bg-[#f4efe6] border-[#e8e2d5] text-[#8c3817]"
         }`}
       >
-        <Sparkles
-          className={`w-3.5 h-3.5 ${
-            creditsRemaining <= 0 ? "text-red-600" : "text-[#c25e37]"
-          }`}
-        />
         <span>
           {creditsRemaining <= 0
             ? "Limit Reached (0/5)"

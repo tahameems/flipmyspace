@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   X,
   Send,
-  Sparkles,
   Volume2,
   VolumeX,
   Minimize2,
@@ -703,7 +702,6 @@ export default function EeraAssistant({
                               }}
                               className="mt-3 w-full py-2 px-3 rounded-xl bg-[#c25e37] hover:bg-[#a84e2b] text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow-sm"
                             >
-                              <Sparkles className="w-3.5 h-3.5 text-amber-200" />
                               <span>Sign Up · Get 5 Free Designs</span>
                             </button>
                           )}
@@ -727,7 +725,6 @@ export default function EeraAssistant({
                           {msg.handoff && (
                             <div className="mt-3 p-3 rounded-xl bg-[#fcf9f5] border border-[#c25e37]/30 text-[#1c1917] space-y-2">
                               <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#8c3817]">
-                                <Sparkles className="w-3.5 h-3.5 text-[#c25e37]" />
                                 <span>Refinement Plan Compiled</span>
                               </div>
 
@@ -835,7 +832,6 @@ export default function EeraAssistant({
                       }}
                       className="px-4 py-1.5 rounded-lg bg-[#c25e37] hover:bg-[#a84e2b] text-white text-[11px] font-semibold transition inline-flex items-center gap-1.5 shadow-xs"
                     >
-                      <Sparkles className="w-3 h-3 text-amber-200" />
                       <span>Sign In / Sign Up</span>
                     </button>
                   </div>

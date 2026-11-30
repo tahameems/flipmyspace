@@ -6,7 +6,6 @@ import {
   Mail,
   Lock,
   User as UserIcon,
-  Sparkles,
   Eye,
   EyeOff,
   ArrowRight,
@@ -165,7 +164,6 @@ export default function AuthModal() {
           </div>
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f4efe6] text-[#8c3817] text-xs font-bold border border-[#e8e2d5] mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#c25e37]" />
             <span>5 Free Room Designs Included</span>
           </div>
 
@@ -416,7 +414,6 @@ export default function AuthModal() {
                     </>
                   ) : mode === "signup" ? (
                     <>
-                      <Sparkles className="w-4 h-4 text-amber-200" />
                       <span>Create Account · 5 Designs Free</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
                     </>
