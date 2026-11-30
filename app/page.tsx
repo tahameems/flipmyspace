@@ -71,7 +71,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Scandinavian",
     tag: "Clean & Light",
     description: "Features clean lines, functional furniture, light woods, and a soft palette of whites, greys, and pastels.",
-    paletteHint: "Light Woods &bull; Soft Greys &bull; Whites & Pastels",
+    paletteHint: "Light Woods · Soft Greys · Whites & Pastels",
     image: "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -79,7 +79,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Japandi",
     tag: "Zen Equilibrium",
     description: "Combines Japanese minimalism and Scandinavian warmth, using natural stone, paper, warm wood, and earthy tones like black and dark green.",
-    paletteHint: "Natural Stone &bull; Paper &bull; Dark Green & Black",
+    paletteHint: "Natural Stone · Paper · Dark Green & Black",
     image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -87,7 +87,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Modern",
     tag: "Sleek & Architectural",
     description: "Emphasizes simplicity, clean architectural lines, neutral color schemes, and sleek materials like glass and metal.",
-    paletteHint: "Glass & Metal &bull; Neutral Palettes &bull; Clean Lines",
+    paletteHint: "Glass & Metal · Neutral Palettes · Clean Lines",
     image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -95,7 +95,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Mid-Century Modern",
     tag: "1950s Retro Iconic",
     description: "Inspired by the 1950s and 1960s with retro organic shapes, iconic show-wood furniture, vibrant accents, and warm woods.",
-    paletteHint: "Oiled Walnut &bull; Retro Organic Shapes &bull; Show-wood",
+    paletteHint: "Oiled Walnut · Retro Organic Shapes · Show-wood",
     image: "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -103,7 +103,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Minimalism",
     tag: "Open Negative Space",
     description: "Focuses on open negative space, uncluttered surfaces, multi-functional furniture, and a quiet, monochrome color scheme.",
-    paletteHint: "Monochrome &bull; Uncluttered Surfaces &bull; Multi-functional",
+    paletteHint: "Monochrome · Uncluttered Surfaces · Multi-functional",
     image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -111,7 +111,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Industrial",
     tag: "Raw Architectural",
     description: "Uses raw, unfinished elements such as exposed brick walls, metal pipes, concrete floors, and weathered leather.",
-    paletteHint: "Exposed Brick &bull; Metal Pipes &bull; Weathered Leather",
+    paletteHint: "Exposed Brick · Metal Pipes · Weathered Leather",
     image: "https://images.pexels.com/photos/7746030/pexels-photo-7746030.jpeg?auto=compress&cs=tinysrgb&w=900",
   },
   {
@@ -119,7 +119,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Bohemian (Boho)",
     tag: "Eclectic & Layered",
     description: "Highlights an eclectic, free-spirited mix of vintage finds, vibrant layered patterns, plants, and natural textiles like rattan and cotton.",
-    paletteHint: "Rattan & Cotton &bull; Vintage Patterns &bull; Botanicals",
+    paletteHint: "Rattan & Cotton · Vintage Patterns · Botanicals",
     image: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -127,7 +127,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Traditional",
     tag: "European Heritage",
     description: "Draws from 18th- and 19th-century European heritage, featuring symmetrical layouts, dark ornate woods, and rich fabrics like velvet or brocade.",
-    paletteHint: "Dark Ornate Woods &bull; Velvet &bull; Brocade Fabrics",
+    paletteHint: "Dark Ornate Woods · Velvet · Brocade Fabrics",
     image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -135,7 +135,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Transitional",
     tag: "Classic Meets Modern",
     description: "Bridges classic and modern design by combining traditional architectural details with contemporary neutral furnishings.",
-    paletteHint: "Architectural Moulding &bull; Contemporary Neutrals",
+    paletteHint: "Architectural Moulding · Contemporary Neutrals",
     image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -143,7 +143,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Coastal",
     tag: "Breezy & Oceanic",
     description: "Embraces an airy seaside ambiance with crisp whites, soft coastal blues, weathered driftwood, and relaxed natural linen textures.",
-    paletteHint: "Crisp Whites &bull; Ocean Blues &bull; Weathered Driftwood",
+    paletteHint: "Crisp Whites · Ocean Blues · Weathered Driftwood",
     image: "https://images.unsplash.com/photo-1616046229478-9901c5536a45?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -151,7 +151,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Modern Farmhouse",
     tag: "Warm Country Charm",
     description: "Blends cozy rustic character with clean contemporary lines, featuring reclaimed timber, matte black iron, warm shiplap, and plush textiles.",
-    paletteHint: "Reclaimed Wood &bull; Matte Black Iron &bull; Cream Shiplap",
+    paletteHint: "Reclaimed Wood · Matte Black Iron · Cream Shiplap",
     image: "https://images.pexels.com/photos/5900823/pexels-photo-5900823.jpeg?auto=compress&cs=tinysrgb&w=900",
   },
   {
@@ -159,7 +159,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Art Deco",
     tag: "1920s Glamour",
     description: "Draws from 1920s luxury with bold geometric symmetry, polished brass accents, rich jewel tones, and opulent velvet seating.",
-    paletteHint: "Polished Brass &bull; Emerald & Gold &bull; Geometric Velvet",
+    paletteHint: "Polished Brass · Emerald & Gold · Geometric Velvet",
     image: "https://images.pexels.com/photos/8092433/pexels-photo-8092433.jpeg?auto=compress&cs=tinysrgb&w=900",
   },
   {
@@ -167,7 +167,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Mediterranean",
     tag: "Sun-Drenched Warmth",
     description: "Inspired by Southern European coastal villas with warm terracotta tiles, soft lime-washed walls, organic arches, and handcrafted ceramics.",
-    paletteHint: "Terracotta Tiles &bull; Earthy Ochres &bull; Arched Plaster",
+    paletteHint: "Terracotta Tiles · Earthy Ochres · Arched Plaster",
     image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=900&q=80",
   },
   {
@@ -175,7 +175,7 @@ const CAROUSEL_STYLES: CarouselStyle[] = [
     name: "Contemporary Luxury",
     tag: "Curved Sculptural",
     description: "Highlights current high-end interior trends with fluid curved silhouettes, textured bouclé upholstery, fluted oak, and diffused mood lighting.",
-    paletteHint: "Textured Bouclé &bull; Fluted Oak &bull; Calacatta Marble",
+    paletteHint: "Textured Bouclé · Fluted Oak · Calacatta Marble",
     image: "https://images.pexels.com/photos/7031406/pexels-photo-7031406.jpeg?auto=compress&cs=tinysrgb&w=900",
   },
 ];
@@ -742,7 +742,7 @@ export default function Home() {
                   className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#f4efe6] border border-[#c25e37]/30 text-xs font-semibold text-[#8c3817] hover:bg-[#eadecc] transition shadow-xs group cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#c25e37]" />
-                  <span>Get 5 designs free &bull; Instant signup</span>
+                  <span>Get 5 designs free · Instant signup</span>
                   <ArrowRight className="w-3 h-3 text-[#c25e37] group-hover:translate-x-0.5 transition" />
                 </button>
               </div>
@@ -750,7 +750,7 @@ export default function Home() {
               <div>
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f4efe6] border border-[#e8e2d5] text-xs font-semibold text-[#8c3817]">
                   <Sparkles className="w-3.5 h-3.5 text-[#c25e37]" />
-                  <span>Account Active &bull; Ready to Stage</span>
+                  <span>Account Active · Ready to Stage</span>
                 </div>
               </div>
             )}
@@ -973,7 +973,7 @@ export default function Home() {
                   <div className="space-y-3 pt-3 border-t border-[#f3ede2]">
                     <div className="text-[11px] text-[#8c3817] font-medium bg-[#faf7f2] px-3 py-1.5 rounded-lg border border-[#e8e2d5]/60 flex items-center gap-1.5 truncate">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#c25e37] flex-shrink-0" />
-                      <span className="truncate" dangerouslySetInnerHTML={{ __html: style.paletteHint }} />
+                      <span className="truncate">{style.paletteHint}</span>
                     </div>
 
                     <button
@@ -1339,7 +1339,7 @@ export default function Home() {
                       <div className={`mt-3 text-[11px] border-t pt-2 font-medium ${
                         isSelected ? "border-[#332f2a] text-[#d4ccbd]" : "border-[#f3ede2] text-[#78716c]"
                       }`}>
-                        &bull; {style.paletteHint}
+                        {style.paletteHint}
                       </div>
                     </button>
                   );
@@ -1356,8 +1356,8 @@ export default function Home() {
                   className="w-full py-3.5 sm:py-4 px-4 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 transition bg-[#c25e37] hover:bg-[#a84e2b] text-white cursor-pointer shadow-md group active:scale-[0.99]"
                 >
                   <Sparkles className="w-4 h-4 text-amber-200" />
-                  <span className="hidden sm:inline">Create Free Account to Stage Space &bull; 5 Designs Free</span>
-                  <span className="sm:hidden">Create Free Account &bull; 5 Designs Free</span>
+                  <span className="hidden sm:inline">Create Free Account to Stage Space · 5 Designs Free</span>
+                  <span className="sm:hidden">Create Free Account · 5 Designs Free</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
                 </button>
               ) : (

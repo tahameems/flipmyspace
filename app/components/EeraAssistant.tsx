@@ -704,7 +704,7 @@ export default function EeraAssistant({
                               className="mt-3 w-full py-2 px-3 rounded-xl bg-[#c25e37] hover:bg-[#a84e2b] text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow-sm"
                             >
                               <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                              <span>Sign Up &bull; Get 5 Free Designs</span>
+                              <span>Sign Up · Get 5 Free Designs</span>
                             </button>
                           )}
 
@@ -897,7 +897,7 @@ export default function EeraAssistant({
 
                     <div className="flex items-center justify-between gap-2 pt-0.5">
                       <span className="hidden sm:inline text-[10px] text-[#a8a29e]">
-                        Press Enter to send &bull; Shift+Enter for new line
+                        Press Enter to send · Shift+Enter for new line
                       </span>
                       <span className="sm:hidden text-[10px] text-[#a8a29e]">
                         Tap Send to update

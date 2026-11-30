@@ -417,7 +417,7 @@ export default function AuthModal() {
                   ) : mode === "signup" ? (
                     <>
                       <Sparkles className="w-4 h-4 text-amber-200" />
-                      <span>Create Account &bull; 5 Designs Free</span>
+                      <span>Create Account · 5 Designs Free</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
                     </>
                   ) : (
